@@ -1,4 +1,4 @@
-const BASE = import.meta.env.VITE_API_URL;
+const BASE = "http://localhost:9191";
 
 function getToken() {
     return localStorage.getItem("novadesk_token");
@@ -16,7 +16,7 @@ function isLoggedIn() {
     return !!getToken();
 }
 
-// Calls POST /v1/ai/chat
+// POST /v1/ai/chat
 async function sendMessage(prompt, conversationId) {
     const res = await fetch(
         `${BASE}/v1/ai/chat?prompt=${encodeURIComponent(prompt)}`,
@@ -28,32 +28,40 @@ async function sendMessage(prompt, conversationId) {
             },
         }
     );
-    if (res.status === 401) { clearToken(); window.location.href = "/"; }
+    if (res.status === 401) {
+        clearToken();
+        window.location.href = "/";
+    }
     if (!res.ok) throw new Error("Chat failed");
-    return res.json(); // { conversationId, content }
+    return res.json();
 }
 
-// Calls GET /v1/ai/conversations
+// GET /v1/ai/conversations
 async function getConversations() {
     const res = await fetch(`${BASE}/v1/ai/conversations`, {
         headers: { Authorization: `Bearer ${getToken()}` },
     });
-    if (res.status === 401) { clearToken(); window.location.href = "/"; }
+    if (res.status === 401) {
+        clearToken();
+        window.location.href = "/";
+    }
     if (!res.ok) throw new Error("Failed to load conversations");
     return res.json();
 }
 
-// Calls GET /v1/ai/conversations/{id}/messages
+// GET /v1/ai/conversations/{id}/messages
 async function getMessages(conversationId) {
     const res = await fetch(
         `${BASE}/v1/ai/conversations/${conversationId}/messages`,
-        { headers: { Authorization: `Bearer ${getToken()}` } }
+        {
+            headers: { Authorization: `Bearer ${getToken()}` },
+        }
     );
     if (!res.ok) throw new Error("Failed to load messages");
     return res.json();
 }
 
-// Calls GET /v1/ai/me
+// GET /v1/ai/me
 async function getMe() {
     const res = await fetch(`${BASE}/v1/ai/me`, {
         headers: { Authorization: `Bearer ${getToken()}` },

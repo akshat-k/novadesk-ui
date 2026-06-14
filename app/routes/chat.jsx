@@ -1,36 +1,59 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "@remix-run/react";
+import { useNavigate } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
-import {
-    isLoggedIn, sendMessage, getConversations,
-    getMessages, getMe, clearToken
-} from "../utils/api";
 import Sidebar from "../components/Sidebar";
 import ChatMessage from "../components/ChatMessage";
 import ChatInput from "../components/ChatInput";
+
+// Disable SSR for this route entirely
+export const ssr = false;
 
 export default function Chat() {
     const navigate = useNavigate();
     const [user, setUser] = useState(null);
     const [conversations, setConversations] = useState([]);
     const [messages, setMessages] = useState([]);
-    const [conversationId, setConversationId] = useState(() => uuidv4());
+    const [conversationId, setConversationId] = useState(null);
     const [loading, setLoading] = useState(false);
+    const [ready, setReady] = useState(false); // ← gate everything behind this
     const bottomRef = useRef();
 
-    // Redirect if not logged in
     useEffect(() => {
-        if (!isLoggedIn()) { navigate("/"); return; }
-        loadInitialData();
-    }, []);
+        // All localStorage access inside useEffect — never at module level
+        const token = localStorage.getItem("novadesk_token");
+        if (!token) {
+            navigate("/");
+            return;
+        }
+        setConversationId(uuidv4());
+        setReady(true);
+        loadInitialData(token);
+    }, []); // ← empty deps — runs once only
 
     useEffect(() => {
         bottomRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages, loading]);
 
-    async function loadInitialData() {
+    async function loadInitialData(token) {
         try {
-            const [me, convs] = await Promise.all([getMe(), getConversations()]);
+            const BASE = "http://localhost:9191";
+            const [meRes, convRes] = await Promise.all([
+                fetch(`${BASE}/v1/ai/me`, {
+                    headers: { Authorization: `Bearer ${token}` }
+                }),
+                fetch(`${BASE}/v1/ai/conversations`, {
+                    headers: { Authorization: `Bearer ${token}` }
+                })
+            ]);
+
+            if (meRes.status === 401) {
+                localStorage.removeItem("novadesk_token");
+                navigate("/");
+                return;
+            }
+
+            const me = await meRes.json();
+            const convs = convRes.ok ? await convRes.json() : [];
             setUser(me);
             setConversations(convs);
         } catch (e) {
@@ -39,18 +62,43 @@ export default function Chat() {
     }
 
     async function handleSend(prompt) {
+        const token = localStorage.getItem("novadesk_token");
+        const BASE = "http://localhost:9191";
+
         setMessages(prev => [...prev, {
             role: "user", content: prompt, timestamp: Date.now()
         }]);
         setLoading(true);
+
         try {
-            const res = await sendMessage(prompt, conversationId);
+            const res = await fetch(
+                `${BASE}/v1/ai/chat?prompt=${encodeURIComponent(prompt)}`,
+                {
+                    method: "POST",
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        ConversationId: conversationId,
+                    },
+                }
+            );
+
+            if (res.status === 401) {
+                localStorage.removeItem("novadesk_token");
+                navigate("/");
+                return;
+            }
+
+            const data = await res.json();
             setMessages(prev => [...prev, {
-                role: "bot", content: res.content, timestamp: Date.now()
+                role: "bot", content: data.content, timestamp: Date.now()
             }]);
-            // Refresh sidebar after each message
-            const convs = await getConversations();
-            setConversations(convs);
+
+            // Refresh sidebar
+            const convRes = await fetch(`${BASE}/v1/ai/conversations`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            if (convRes.ok) setConversations(await convRes.json());
+
         } catch (e) {
             setMessages(prev => [...prev, {
                 role: "bot",
@@ -63,16 +111,23 @@ export default function Chat() {
     }
 
     async function handleSelectConversation(id) {
+        const token = localStorage.getItem("novadesk_token");
+        const BASE = "http://localhost:9191";
         setConversationId(id);
         setMessages([]);
         try {
-            const msgs = await getMessages(id);
-            // Backend returns raw content strings — wrap them
-            setMessages(msgs.map((content, i) => ({
-                role: i % 2 === 0 ? "user" : "bot",
-                content,
-                timestamp: Date.now(),
-            })));
+            const res = await fetch(
+                `${BASE}/v1/ai/conversations/${id}/messages`,
+                { headers: { Authorization: `Bearer ${token}` } }
+            );
+            if (res.ok) {
+                const msgs = await res.json();
+                setMessages(msgs.map((content, i) => ({
+                    role: i % 2 === 0 ? "user" : "bot",
+                    content,
+                    timestamp: Date.now(),
+                })));
+            }
         } catch (e) {
             console.error("Failed to load messages", e);
         }
@@ -84,9 +139,12 @@ export default function Chat() {
     }
 
     function handleLogout() {
-        clearToken();
+        localStorage.removeItem("novadesk_token");
         navigate("/");
     }
+
+    // Don't render anything until client-side check is done
+    if (!ready) return null;
 
     return (
         <div style={{ display: "flex", height: "100vh", overflow: "hidden" }}>
@@ -115,7 +173,7 @@ export default function Chat() {
                     <div>
                         <p style={{ fontWeight: 600, fontSize: 14 }}>NovaDesk Assistant</p>
                         <p style={{ color: "var(--text-muted)", fontSize: 11 }}>
-                            Session: {conversationId.slice(0, 8)}...
+                            Session: {conversationId?.slice(0, 8)}...
                         </p>
                     </div>
                     <div style={{
@@ -125,13 +183,12 @@ export default function Chat() {
                 </div>
 
                 {/* Messages */}
-                <div style={{ flex: 1, overflowY: "auto", paddingTop: 24 }}>
+                <div style={{ flex: 1, overflowY: "auto", paddingTop: 24, paddingBottom: 8 }}>
                     {messages.length === 0 && (
                         <div style={{
                             display: "flex", flexDirection: "column",
                             alignItems: "center", justifyContent: "center",
-                            height: "100%", gap: 12,
-                            color: "var(--text-muted)",
+                            height: "100%", gap: 12, color: "var(--text-muted)",
                         }}>
                             <div style={{ fontSize: 48 }}>🎫</div>
                             <p style={{ fontSize: 18, fontWeight: 600, color: "var(--text-secondary)" }}>
@@ -176,6 +233,7 @@ export default function Chat() {
                             </div>
                         </div>
                     )}
+
                     <div ref={bottomRef} />
                 </div>
 
