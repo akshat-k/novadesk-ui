@@ -2,7 +2,8 @@ export const ssr = false;
 
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { isLoggedIn } from "../utils/api";
+import { API_BASE_URL, isLoggedIn } from "../utils/api";
+import BrandMark from "../components/BrandMark";
 
 export default function Home() {
     const navigate = useNavigate();
@@ -21,168 +22,121 @@ export default function Home() {
     }, []);
 
     return (
-        <div style={{
-            minHeight: "100vh",
-            background: "var(--bg-primary)",
-            display: "flex",
-            flexDirection: "column",
-        }}>
-            {/* Navbar */}
-            <nav style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "18px 48px",
-                borderBottom: "1px solid var(--border)",
-                background: "var(--bg-secondary)",
-            }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <div style={{
-                        width: 36, height: 36,
-                        background: "var(--accent)",
-                        borderRadius: 10,
-                        display: "flex", alignItems: "center",
-                        justifyContent: "center", fontSize: 18,
-                    }}>🎫</div>
-                    <span style={{ fontWeight: 700, fontSize: 18 }}>NovaDesk</span>
-                </div>
-
-                <a
-                    href="http://localhost:9191/v1/auth/login"
-                    style={{
-                        background: "var(--accent)",
-                        color: "white",
-                        padding: "9px 20px",
-                        borderRadius: 8,
-                        textDecoration: "none",
-                        fontWeight: 600,
-                        fontSize: 14,
-                    }}
-                >
-                    Sign In
+        <main className="landing-page">
+            <nav className="site-nav" aria-label="Main navigation">
+                <a className="brand-lockup" href="/" aria-label="NovaDesk home">
+                    <BrandMark />
+                    <span>NovaDesk</span>
+                </a>
+                <a className="button button-quiet nav-signin" href={`${API_BASE_URL}/v1/auth/login`}>
+                    Sign in
+                    <span aria-hidden="true">↗</span>
                 </a>
             </nav>
 
-            {/* Hero Section */}
-            <div style={{
-                flex: 1,
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "center",
-                textAlign: "center",
-                padding: "80px 24px",
-                gap: 24,
-            }}>
-                <div style={{
-                    width: 80, height: 80,
-                    background: "var(--accent)",
-                    borderRadius: 20,
-                    display: "flex", alignItems: "center",
-                    justifyContent: "center", fontSize: 40,
-                    marginBottom: 8,
-                }}>🎫</div>
+            <section className="landing-hero">
+                <div className="hero-copy">
+                    <p className="hero-intro">IT support that starts with a conversation.</p>
+                    <h1>Get back to work.<br /><span>We’ll help with the tech.</span></h1>
+                    <p className="hero-description">
+                        Explain what’s getting in your way. NovaDesk helps you work through
+                        common IT issues, one clear step at a time.
+                    </p>
+                    <a className="button button-google" href={`${API_BASE_URL}/v1/auth/login`}>
+                        <svg viewBox="0 0 48 48" aria-hidden="true">
+                            <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.2H24v8.1h11c-.5 2.6-2 4.8-4.2 6.3v5.3h6.8c4-3.7 6-9.1 6-15.5z" />
+                            <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.8-5.3c-1.9 1.3-4.1 2-6.7 2-5.1 0-9.4-3.4-11-8H6v5.5C9.4 39.7 16.2 44 24 44z" />
+                            <path fill="#FBBC05" d="M13 27.8a12 12 0 0 1 0-7.6v-5.5H6a20 20 0 0 0 0 18.6l7-5.5z" />
+                            <path fill="#EA4335" d="M24 12.2c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6.2 29.5 4 24 4 16.2 4 9.4 8.3 6 14.7l7 5.5c1.6-4.6 5.9-8 11-8z" />
+                        </svg>
+                        Continue with Google
+                        <span aria-hidden="true">→</span>
+                    </a>
+                    <p className="signin-note">Use your work Google account to get started.</p>
+                </div>
 
-                <h1 style={{
-                    fontSize: 52,
-                    fontWeight: 800,
-                    lineHeight: 1.15,
-                    maxWidth: 640,
-                    background: "linear-gradient(135deg, #fff 40%, #7c3aed)",
-                    WebkitBackgroundClip: "text",
-                    WebkitTextFillColor: "transparent",
-                }}>
-                    IT Support, Reimagined
-                </h1>
-
-                <p style={{
-                    fontSize: 18,
-                    color: "var(--text-secondary)",
-                    maxWidth: 520,
-                    lineHeight: 1.7,
-                }}>
-                    NovaDesk is your AI-powered IT analyst. Describe your issue in plain language
-                    and we'll handle the rest — no forms, no queues.
-                </p>
-
-                <a
-                    href="http://localhost:9191/v1/auth/login"
-                    style={{
-                        background: "white",
-                        color: "#333",
-                        padding: "14px 28px",
-                        borderRadius: 10,
-                        textDecoration: "none",
-                        fontWeight: 600,
-                        fontSize: 16,
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 12,
-                        boxShadow: "0 4px 16px rgba(0,0,0,0.4)",
-                        marginTop: 8,
-                    }}
-                >
-                    <img
-                        src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
-                        width={22} height={22} alt="Google"
-                    />
-                    Continue with Google
-                </a>
-
-                <p style={{ color: "var(--text-muted)", fontSize: 13 }}>
-                    Only company accounts are allowed
-                </p>
-            </div>
-
-            {/* Features Section */}
-            <div style={{
-                display: "flex",
-                justifyContent: "center",
-                gap: 24,
-                padding: "0 48px 80px",
-                flexWrap: "wrap",
-            }}>
-                {[
-                    { icon: "🤖", title: "AI Analyst", desc: "Understands your issue and logs accurate tickets automatically." },
-                    { icon: "✅", title: "Confirmation Flow", desc: "Always shows a summary before creating — no surprises." },
-                    { icon: "📧", title: "Email Notifications", desc: "Get notified instantly when your ticket is created or updated." },
-                    { icon: "🔒", title: "Secure SSO", desc: "Login with your company Google account — no extra passwords." },
-                ].map(feature => (
-                    <div key={feature.title} style={{
-                        background: "var(--bg-secondary)",
-                        border: "1px solid var(--border)",
-                        borderRadius: 12,
-                        padding: "24px",
-                        width: 220,
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 10,
-                    }}>
-                        <span style={{ fontSize: 28 }}>{feature.icon}</span>
-                        <p style={{ fontWeight: 700, fontSize: 15 }}>{feature.title}</p>
-                        <p style={{ color: "var(--text-secondary)", fontSize: 13, lineHeight: 1.6 }}>
-                            {feature.desc}
-                        </p>
+                <div className="product-preview" aria-label="Example NovaDesk support conversation">
+                    <div className="preview-window">
+                        <div className="preview-topbar">
+                            <div className="preview-brand">
+                                <BrandMark />
+                                <span>NovaDesk</span>
+                            </div>
+                            <span className="preview-label"><span /> Example conversation</span>
+                        </div>
+                        <div className="preview-heading">
+                            <div>
+                                <p className="preview-title">Let’s sort this out</p>
+                                <p className="preview-subtitle">A little context helps us find the next step.</p>
+                            </div>
+                            <span className="preview-more" aria-hidden="true">···</span>
+                        </div>
+                        <div className="preview-thread">
+                            <div className="preview-message preview-user">
+                                <span className="preview-avatar user-avatar">A</span>
+                                <div>
+                                    <span className="preview-speaker">You <time>Just now</time></span>
+                                    <p>I can’t connect to the office VPN.</p>
+                                </div>
+                            </div>
+                            <div className="preview-message">
+                                <BrandMark className="preview-avatar" />
+                                <div>
+                                    <span className="preview-speaker">NovaDesk <time>Just now</time></span>
+                                    <p>We can work through that. Are you seeing an error message, or does the connection keep trying?</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="preview-composer">
+                            <span>Describe what you’re seeing…</span>
+                            <span className="preview-send" aria-hidden="true">↑</span>
+                        </div>
+                        <p className="preview-caption">A preview of the support experience</p>
                     </div>
-                ))}
-            </div>
+                    <div className="preview-orbit orbit-one" />
+                    <div className="preview-orbit orbit-two" />
+                </div>
+            </section>
 
-            {/* Footer */}
-            <div style={{
-                borderTop: "1px solid var(--border)",
-                padding: "20px 48px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                background: "var(--bg-secondary)",
-            }}>
-                <span style={{ fontSize: 13, color: "var(--text-muted)" }}>
-                    🎫 NovaDesk — AI-powered IT Support
-                </span>
-                <span style={{ fontSize: 13, color: "var(--text-muted)" }}>
-                    Internal use only
-                </span>
-            </div>
-        </div>
+            <section className="workflow-section" aria-labelledby="workflow-title">
+                <div className="workflow-heading">
+                    <h2 id="workflow-title">A clearer path to a fix.</h2>
+                    <p>Start with the problem. Get practical guidance. Keep the conversation going.</p>
+                </div>
+                <div className="workflow-steps">
+                    <article className="workflow-step">
+                        <span className="step-symbol" aria-hidden="true">01</span>
+                        <div>
+                            <h3>Tell us what’s wrong</h3>
+                            <p>Use your own words. No forms or technical jargon required.</p>
+                        </div>
+                    </article>
+                    <span className="workflow-connector" aria-hidden="true" />
+                    <article className="workflow-step">
+                        <span className="step-symbol" aria-hidden="true">02</span>
+                        <div>
+                            <h3>Work through it together</h3>
+                            <p>Get clear, conversational guidance tailored to the issue.</p>
+                        </div>
+                    </article>
+                    <span className="workflow-connector" aria-hidden="true" />
+                    <article className="workflow-step">
+                        <span className="step-symbol" aria-hidden="true">03</span>
+                        <div>
+                            <h3>Pick up where you left off</h3>
+                            <p>Your conversations stay available so you can return to them.</p>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <footer className="site-footer">
+                <a className="brand-lockup footer-brand" href="/" aria-label="NovaDesk home">
+                    <BrandMark />
+                    <span>NovaDesk</span>
+                </a>
+                <span>IT support, made more human.</span>
+            </footer>
+        </main>
     );
 }

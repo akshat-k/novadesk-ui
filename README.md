@@ -34,6 +34,25 @@ npm run dev
 
 Your application will be available at `http://localhost:5173`.
 
+### Backend configuration
+
+The UI defaults to `http://localhost:9191` for local development. Set
+`VITE_API_BASE_URL` to the backend origin when building for another environment
+(without a trailing slash). It is embedded in the frontend build, so changing a
+container's runtime environment alone does not change it.
+
+For Docker builds, pass the backend origin as a build argument:
+
+```bash
+docker build --build-arg VITE_API_BASE_URL=https://api.example.com -t my-app .
+```
+
+The backend must provide `GET /v1/auth/login` and redirect back to the UI with
+the issued credential in the `token` query parameter. The UI then sends that
+credential as a bearer token to its `/v1/ai/*` endpoints. Configure the backend's
+Google OAuth credentials and allowed callback/redirect URLs there; those
+credentials are not part of the UI.
+
 ## Building for Production
 
 Create a production build:
