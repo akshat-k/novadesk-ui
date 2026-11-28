@@ -1,4 +1,6 @@
-const BASE = "http://localhost:9191";
+const API_BASE_URL = (
+    import.meta.env.VITE_API_BASE_URL || "http://localhost:9191"
+).replace(/\/+$/, "");
 
 function getToken() {
     return localStorage.getItem("novadesk_token");
@@ -19,7 +21,7 @@ function isLoggedIn() {
 // POST /v1/ai/chat
 async function sendMessage(prompt, conversationId) {
     const res = await fetch(
-        `${BASE}/v1/ai/chat?prompt=${encodeURIComponent(prompt)}`,
+        `${API_BASE_URL}/v1/ai/chat?prompt=${encodeURIComponent(prompt)}`,
         {
             method: "POST",
             headers: {
@@ -38,7 +40,7 @@ async function sendMessage(prompt, conversationId) {
 
 // GET /v1/ai/conversations
 async function getConversations() {
-    const res = await fetch(`${BASE}/v1/ai/conversations`, {
+    const res = await fetch(`${API_BASE_URL}/v1/ai/conversations`, {
         headers: { Authorization: `Bearer ${getToken()}` },
     });
     if (res.status === 401) {
@@ -52,7 +54,7 @@ async function getConversations() {
 // GET /v1/ai/conversations/{id}/messages
 async function getMessages(conversationId) {
     const res = await fetch(
-        `${BASE}/v1/ai/conversations/${conversationId}/messages`,
+        `${API_BASE_URL}/v1/ai/conversations/${conversationId}/messages`,
         {
             headers: { Authorization: `Bearer ${getToken()}` },
         }
@@ -63,11 +65,21 @@ async function getMessages(conversationId) {
 
 // GET /v1/ai/me
 async function getMe() {
-    const res = await fetch(`${BASE}/v1/ai/me`, {
+    const res = await fetch(`${API_BASE_URL}/v1/ai/me`, {
         headers: { Authorization: `Bearer ${getToken()}` },
     });
     if (!res.ok) throw new Error("Failed to get user info");
     return res.json();
 }
 
-export { getToken, saveToken, clearToken, isLoggedIn, sendMessage, getConversations, getMessages, getMe };
+export {
+    API_BASE_URL,
+    getToken,
+    saveToken,
+    clearToken,
+    isLoggedIn,
+    sendMessage,
+    getConversations,
+    getMessages,
+    getMe,
+};
