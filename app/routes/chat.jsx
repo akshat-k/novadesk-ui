@@ -90,6 +90,7 @@ export default function Chat() {
 
     function signOut() {
         localStorage.removeItem("novadesk_token");
+        window.sessionStorage.removeItem("novadesk_rag_history");
         navigate("/");
     }
 
