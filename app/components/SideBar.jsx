@@ -66,6 +66,17 @@ export default function SideBar({
                     </button>
                 </div>
 
+                <nav className="sidebar-workspace-nav" aria-label="Workspaces">
+                    <a className="workspace-nav-link" href="/chat">
+                        <span aria-hidden="true">◷</span>
+                        Support chat
+                    </a>
+                    <a className="workspace-nav-link" href="/knowledge">
+                        <span aria-hidden="true">▤</span>
+                        Knowledge base
+                    </a>
+                </nav>
+
                 <p className="sidebar-section-label">Recent conversations</p>
                 <div className="conversation-list">
                     {conversations.length === 0 ? (
